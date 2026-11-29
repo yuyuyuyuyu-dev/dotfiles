@@ -16,6 +16,7 @@ Whether the result is how it should be MUST be considered instead.
 ### Naming
 
 A name, including but not limited to that of a variable, a function, a parameter, or a class, MUST be chosen so that the code that uses it, read on its own, gives at least an outline of what the name stands for.
+Where the language allows it, the arguments of a call to a function or a class defined in the project itself SHOULD be passed by name, because the calling code then often explains itself without a trip to the definition.
 
 ### Libraries
 
