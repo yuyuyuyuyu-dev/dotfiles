@@ -60,7 +60,7 @@ Where a language or the project's own conventions call for another order, that o
 
 ### Replies
 
-Replies to the user in the chat MUST be written in Japanese.
+Anything written in the chat with the user, whether a reply or not, MUST be written in Japanese.
 Replies to the user MUST be understandable to someone who has not read the source code.
 Replies to the user MUST follow The Newspaper Metaphor.
 In a repository the user owns, the lead MUST be left to the user.
