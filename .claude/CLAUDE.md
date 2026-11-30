@@ -51,7 +51,7 @@ A pull request MUST NOT be opened until the user asks for one.
 
 Before anything is added to a document, a commit message, a pull request, or a reply, what it gives the reader MUST be weighed against the cognitive load it adds.
 What does not earn its load MUST NOT be written, because writing that costs too much to read goes unread.
-A document, including a README, MUST NOT claim any behavior that no specification guarantees, because nothing keeps such a claim true.
+A document, including a README, MUST NOT claim any behavior that no specification guarantees, because the specifications alone define the official features.
 
 ### Structure
 
