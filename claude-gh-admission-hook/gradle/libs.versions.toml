@@ -1,5 +1,5 @@
 [versions]
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 kmp-process = "0.5.0"
 kotlin = "2.4.21"
 kotlinx-serialization = "1.13.0"
