@@ -51,6 +51,7 @@ A pull request MUST NOT be opened until the user asks for one.
 
 Before anything is added to a document, a commit message, a pull request, or a reply, what it gives the reader MUST be weighed against the cognitive load it adds.
 What does not earn its load MUST NOT be written, because writing that costs too much to read goes unread.
+A document, including a README, MUST NOT claim any behavior that no specification guarantees, because the specifications alone define the official features.
 
 ### Structure
 
@@ -59,7 +60,7 @@ Where a language or the project's own conventions call for another order, that o
 
 ### Replies
 
-Replies to the user MUST be written in Japanese.
+Anything written in the chat with the user, whether a reply or not, MUST be written in Japanese.
 Replies to the user MUST be understandable to someone who has not read the source code.
 Replies to the user MUST follow The Newspaper Metaphor.
 In a repository the user owns, the lead MUST be left to the user.
