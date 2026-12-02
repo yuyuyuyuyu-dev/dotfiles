@@ -236,4 +236,3 @@ runs:
         git -c user.name=x -c user.email=x@example.com merge --quiet --no-edit feature/y
         decision=$(echo "$PAYLOAD" | "$HOOK")
         test -z "$decision" || { echo "expected no decision, got: $decision"; exit 1; }
-
