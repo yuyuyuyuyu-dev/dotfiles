@@ -32,4 +32,8 @@ sealed interface Verdict {
     class Unsettling(
         val what: String,
     ) : Verdict
+
+    class AddsCommits(
+        val what: String,
+    ) : Verdict
 }

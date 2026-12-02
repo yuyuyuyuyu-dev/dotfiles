@@ -134,11 +134,11 @@ private fun checkInvocation(
         }
 
         in REF_WRITERS -> {
-            readsStandardInput(name, rest) ?: checkRefWriter(name, rest) ?: checkSwitch(name, rest)
+            readsStandardInput(name, rest) ?: checkRefWriter(name, rest) ?: checkBranchChanges(name, rest)
         }
 
         in FETCHERS -> {
-            readsStandardInput(name, rest) ?: checkFetch(name, rest)
+            checkFetcher(name, rest)
         }
 
         in PUSH_PLUMBING -> {
@@ -149,7 +149,7 @@ private fun checkInvocation(
         }
 
         else -> {
-            checkSwitch(name, rest) ?: if (aliases) checkAlias(invocation) else null
+            checkBranchChanges(name, rest) ?: if (aliases) checkAlias(invocation) else null
         }
     }
 }
@@ -220,6 +220,11 @@ private fun checkExpandedRef(
             "literally.",
     )
 }
+
+private fun checkFetcher(
+    name: String,
+    rest: List<Token>,
+) = readsStandardInput(name, rest) ?: checkFetch(name, rest) ?: checkAddedCommits(name, rest)
 
 private fun checkFetch(
     name: String,

@@ -94,6 +94,29 @@ jobs:
       # Assert
       - run: grep '"permissionDecision":"ask"' "$RUNNER_TEMP/decision"
 
+  empty-commit-push:
+    name: should deny a push that sends an empty commit
+    runs-on: macos-latest
+    steps:
+      # Arrange
+      - *check-out
+
+      - *set-up-jdk-and-gradle
+
+      - *build
+
+      - *switch-to-a-non-default-branch
+
+      - run: git -c user.name=x -c user.email=x@example.com commit --allow-empty -m x
+
+      # Act
+      - env:
+          PAYLOAD: '{"tool_name":"Bash","tool_input":{"command":"git push -u origin refs/heads/feat/x"}}'
+        run: echo "$PAYLOAD" | claude-gh-admission-hook/build/bin/macosArm64/releaseExecutable/claude-gh-admission-hook.kexe > "$RUNNER_TEMP/decision"
+
+      # Assert
+      - run: grep '"permissionDecision":"deny"' "$RUNNER_TEMP/decision"
+
   pull-request-create:
     name: should let a draft pull request be created, as an exception, once the user explicitly approves it
     runs-on: macos-latest
