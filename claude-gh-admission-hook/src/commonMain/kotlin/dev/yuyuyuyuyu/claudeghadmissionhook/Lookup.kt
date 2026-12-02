@@ -31,6 +31,7 @@ fun run(
     arguments: List<String>,
     directory: String? = null,
     removed: List<String> = emptyList(),
+    input: String? = null,
 ): Answer {
     val output =
         try {
@@ -39,8 +40,11 @@ fun run(
                 .args(arguments)
                 .changeDir(directory?.toFile())
                 .environment { removed.forEach { remove(it) } }
-                .stdin(Stdio.Null)
-                .createOutput { timeoutMillis = PATIENCE_SECONDS * MILLISECONDS_PER_SECOND }
+                .stdin(if (input == null) Stdio.Null else Stdio.Pipe)
+                .createOutput {
+                    timeoutMillis = PATIENCE_SECONDS * MILLISECONDS_PER_SECOND
+                    if (input != null) inputUtf8 { input }
+                }
         } catch (error: IOException) {
             throw Unanswered("could not be started (${error.message})", error)
         }

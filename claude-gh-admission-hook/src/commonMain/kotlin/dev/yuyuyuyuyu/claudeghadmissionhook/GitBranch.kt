@@ -14,7 +14,7 @@ private class Unreached(
     val reason: String,
 ) : Exception(reason)
 
-private class Settings(
+class Settings(
     pairs: List<Pair<String, String>>,
 ) {
     private val values = pairs.groupBy({ it.first }, { it.second })
@@ -79,7 +79,7 @@ fun checkDestination(
         )
     }
 
-private fun currentBranch(
+fun currentBranch(
     push: Push,
     directory: String?,
 ): String? {
@@ -91,7 +91,7 @@ private fun currentBranch(
     }
 }
 
-private fun remoteOf(
+fun remoteOf(
     settings: Settings,
     current: String?,
 ) = current?.let { settings.last("branch.$it.pushremote") }

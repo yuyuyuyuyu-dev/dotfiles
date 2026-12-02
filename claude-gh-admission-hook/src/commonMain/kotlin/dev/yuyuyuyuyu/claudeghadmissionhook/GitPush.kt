@@ -127,8 +127,10 @@ fun judge(
         }
     val pairs = found.split('\u0000').filter { it.isNotEmpty() }
     val verdicts = pairs.mapNotNull { judgeSetting(it, push.bare) }
+    val settings = pairs.map { it.substringBefore('\n') to it.substringAfter('\n', "") }
     return verdicts.find { it is Verdict.Deny }
-        ?: checkDestination(push, pairs.map { it.substringBefore('\n') to it.substringAfter('\n', "") }, directory)
+        ?: checkDestination(push, settings, directory)
+        ?: checkSentCommits(push, settings, directory)
         ?: verdicts.firstOrNull()
         ?: if (push.forced) forcedPush("`git push` would be forced") else null
 }

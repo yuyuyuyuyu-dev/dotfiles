@@ -30,6 +30,7 @@ class Decision(
     private val directory: String?,
 ) {
     private var unsettling: String? = null
+    private var addingCommits: String? = null
     private val pushes = mutableListOf<Push>()
     private val approvals = mutableListOf<Verdict>()
 
@@ -71,6 +72,7 @@ class Decision(
             when (verdict) {
                 is Verdict.Deny -> throw Denied(verdict.reason)
                 is Verdict.Unsettling -> unsettling = unsettling ?: verdict.what
+                is Verdict.AddsCommits -> addingCommits = addingCommits ?: verdict.what
                 is Verdict.PassIfPushLeavesTags -> pushes += verdict.push
                 is Verdict.PassIfNotAlias -> aliases += verdict.alias
                 else -> approvals += verdict
@@ -80,12 +82,17 @@ class Decision(
     }
 
     private fun judgePushes() {
-        val what = unsettling
-        if (what != null && pushes.isNotEmpty()) throw Denied(stale(what))
-        val verdicts = pushes.mapNotNull { judge(it, directory) }
+        val verdicts = blockedPushes()?.let { listOf(Verdict.Deny(it)) } ?: pushes.mapNotNull { judge(it, directory) }
         verdicts.filterIsInstance<Verdict.Deny>().firstOrNull()?.let { throw Denied(it.reason) }
         approvals += verdicts
     }
+
+    private fun blockedPushes() =
+        if (pushes.isEmpty()) {
+            null
+        } else {
+            unsettling?.let { stale(it) } ?: addingCommits?.let { unseen(it) }
+        }
 
     private fun ask(): Pair<String, String>? {
         val reasons = mutableListOf<String>()
@@ -112,4 +119,9 @@ class Decision(
             "the git configuration they would run under and the branch that is checked out, and this command " +
             "also $what, so either could be another one by the time they run. Run the git command in a call of " +
             "its own."
+
+    private fun unseen(what: String) =
+        "`git push` is let through only after this hook has looked at the commits it would send, and this " +
+            "command also $what, so those commits are not there yet when this hook looks. Run `git push` in a " +
+            "call of its own."
 }

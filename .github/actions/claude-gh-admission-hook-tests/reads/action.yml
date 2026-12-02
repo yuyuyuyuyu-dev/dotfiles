@@ -281,24 +281,6 @@ runs:
         decision=$(echo "$PAYLOAD" | "$HOOK")
         test -z "$decision" || { echo "expected no decision, got: $decision"; exit 1; }
 
-    - name: should let a branch be pushed in a command that also commits
-      shell: bash
-      env:
-        HOOK: ${{ inputs.hook }}
-        GIT_CONFIG_GLOBAL: /dev/null
-        GIT_CONFIG_NOSYSTEM: "1"
-        PAYLOAD: '{"tool_name":"Bash","tool_input":{"command":"git add . && git commit -m x && git push origin HEAD"}}'
-      run: |
-        cd "$(mktemp -d)"
-        git init --quiet --initial-branch=main work
-        git -C work -c user.name=x -c user.email=x@example.com commit --quiet --allow-empty -m x
-        git clone --quiet --bare work remote.git
-        cd work
-        git remote add origin ../remote.git
-        git switch --quiet -c feature/x
-        decision=$(echo "$PAYLOAD" | "$HOOK")
-        test -z "$decision" || { echo "expected no decision, got: $decision"; exit 1; }
-
     - name: should let a branch be pushed in a command that only reads the git configuration
       shell: bash
       env:
@@ -438,13 +420,13 @@ runs:
         decision=$(echo "$PAYLOAD" | "$HOOK")
         test -z "$decision" || { echo "expected no decision, got: $decision"; exit 1; }
 
-    - name: should let a branch be pushed after a commit whose message names a git configuration file
+    - name: should let a branch be pushed after a search for a message that names a git configuration file
       shell: bash
       env:
         HOOK: ${{ inputs.hook }}
         GIT_CONFIG_GLOBAL: /dev/null
         GIT_CONFIG_NOSYSTEM: "1"
-        PAYLOAD: '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"update gitconfig\" && git push origin HEAD"}}'
+        PAYLOAD: '{"tool_name":"Bash","tool_input":{"command":"git log --grep \"update gitconfig\" && git push origin HEAD"}}'
       run: |
         cd "$(mktemp -d)"
         git init --quiet --initial-branch=main work
