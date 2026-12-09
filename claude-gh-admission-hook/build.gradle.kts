@@ -14,7 +14,7 @@ ktlint {
 }
 
 kotlin {
-    listOf(macosArm64(), macosX64(), linuxX64(), linuxArm64()).forEach { target ->
+    listOf(macosArm64(), linuxX64(), linuxArm64()).forEach { target ->
         target.binaries.executable {
             entryPoint = "dev.yuyuyuyuyu.claudeghadmissionhook.main"
         }

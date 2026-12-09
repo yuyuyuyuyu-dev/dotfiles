@@ -161,31 +161,17 @@ jobs:
           hook: ${{ github.workspace }}/claude-gh-admission-hook/build/bin/linuxX64/releaseExecutable/claude-gh-admission-hook.kexe
 
   macos:
-    name: should pass the tests on ${{ matrix.platform }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: macOS on Apple silicon
-            runner: macos-latest
-            target: macosArm64
-            task: linkReleaseExecutableMacosArm64
-          - platform: macOS on Intel
-            runner: macos-26-intel
-            target: macosX64
-            task: linkReleaseExecutableMacosX64
-    runs-on: ${{ matrix.runner }}
+    name: should pass the tests on macOS on Apple silicon
+    runs-on: macos-latest
     env:
-      HOOK: ${{ github.workspace }}/claude-gh-admission-hook/build/bin/${{ matrix.target }}/releaseExecutable/claude-gh-admission-hook.kexe
+      HOOK: ${{ github.workspace }}/claude-gh-admission-hook/build/bin/macosArm64/releaseExecutable/claude-gh-admission-hook.kexe
     steps:
       - uses: actions/checkout@v7
 
       - uses: yuyuyuyuyu-dev/repo-config/.github/actions/setup-jdk-and-gradle@main
 
-      - run: ./gradlew "$TASK"
+      - run: ./gradlew linkReleaseExecutableMacosArm64
         working-directory: claude-gh-admission-hook
-        env:
-          TASK: ${{ matrix.task }}
 
       - uses: ./.github/actions/claude-gh-admission-hook-tests/reads
         with:
