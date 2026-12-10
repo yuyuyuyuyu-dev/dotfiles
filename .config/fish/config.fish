@@ -26,8 +26,8 @@ if [ -d {$HOME}/.cargo/bin ]
   set -x PATH {$HOME}/.cargo/bin {$PATH}
 end
 
-if [ -d {$HOME}/.kotlinstall/bin ]
-  set -x PATH {$HOME}/.kotlinstall/bin {$PATH}
+if [ -d {$HOME}/.kotoribin/bin ]
+  set -x PATH {$HOME}/.kotoribin/bin {$PATH}
 end
 
 if [ -d {$HOME}/.nimble/bin ]
