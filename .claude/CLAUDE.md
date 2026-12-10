@@ -46,7 +46,10 @@ Work MUST be done on a topic branch unless the user explicitly says otherwise.
 Before a branch is created, the latest changes on the remote default branch MUST be pulled in.
 Changes MAY be committed and pushed to a topic branch without asking.
 A pull request MUST NOT be opened until the user asks for one.
-Once a pull request is opened, Auto-fix in the Claude app MUST be turned on for it without asking, where the app offers it.
+
+### Claude App
+
+Once a pull request is opened, Auto-fix MUST be turned on for it without asking, where the app offers it.
 
 ### Content
 
