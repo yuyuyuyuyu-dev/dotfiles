@@ -7,22 +7,22 @@ from deploy.shared import paths
 
 REPOSITORY = "https://github.com/yuyuyuyuyu-dev/dotfiles.git"
 HOOK = "claude-gh-admission-hook"
-KOTLINSTALL_BIN = os.path.join(paths.HOME_DIR, ".kotlinstall", "bin")
+KOTORIBIN_BIN = os.path.join(paths.HOME_DIR, ".kotoribin", "bin")
 
 
 def setup_claude_gh_admission_hook():
     print("--- Setting up the admission hook ---")
 
-    kotlinstall = shutil.which("kotlinstall") or shutil.which(
-        "kotlinstall", path=KOTLINSTALL_BIN
+    kotoribin = shutil.which("kotoribin") or shutil.which(
+        "kotoribin", path=KOTORIBIN_BIN
     )
-    if kotlinstall is None:
-        print(f"[SKIP] kotlinstall was not found, so {HOOK} was not installed.")
+    if kotoribin is None:
+        print(f"[SKIP] kotoribin was not found, so {HOOK} was not installed.")
     else:
         print(f"[ACTION] Installing {HOOK} from {REPOSITORY}")
         result = subprocess.run(
             [
-                kotlinstall,
+                kotoribin,
                 "install",
                 REPOSITORY,
                 f"--subdirectory={HOOK}",
@@ -31,7 +31,7 @@ def setup_claude_gh_admission_hook():
         )
         if result.returncode != 0:
             print(
-                f"[ERROR] kotlinstall install failed, so {HOOK} is missing or out of date.",
+                f"[ERROR] kotoribin install failed, so {HOOK} is missing or out of date.",
                 file=sys.stderr,
             )
 
@@ -54,5 +54,5 @@ def _report_registration():
     print(f"[TODO] {settings_path} does not mention {HOOK} yet, so the hook is idle.")
     print("       Ask Claude Code to register it, for example:")
     print(
-        f'       "Register ~/.kotlinstall/bin/{HOOK} as a PreToolUse hook for every tool"'
+        f'       "Register ~/.kotoribin/bin/{HOOK} as a PreToolUse hook for every tool"'
     )

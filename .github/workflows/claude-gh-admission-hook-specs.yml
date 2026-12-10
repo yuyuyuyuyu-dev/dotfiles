@@ -25,15 +25,15 @@ jobs:
       - &set-up-jdk-and-gradle
         uses: yuyuyuyuyu-dev/repo-config/.github/actions/setup-jdk-and-gradle@main
 
-      - run: curl -fsSL https://raw.githubusercontent.com/yuyuyuyuyu-dev/kotlinstall/main/install-kotlinstall.main.kts | kotlinr -howtorun .main.kts /dev/stdin
+      - run: curl -fsSL https://raw.githubusercontent.com/yuyuyuyuyu-dev/kotoribin/main/install-kotoribin.main.kts | kotlinr -howtorun .main.kts /dev/stdin
 
       # Act
-      - run: ~/.kotlinstall/bin/kotlinstall install "file://$GITHUB_WORKSPACE" --subdirectory=claude-gh-admission-hook
+      - run: ~/.kotoribin/bin/kotoribin install "file://$GITHUB_WORKSPACE" --subdirectory=claude-gh-admission-hook
 
       # Assert
       - env:
           PAYLOAD: '{"tool_name":"Bash","tool_input":{"command":"gh issue create --title x"}}'
-        run: echo "$PAYLOAD" | ~/.kotlinstall/bin/claude-gh-admission-hook | grep '"permissionDecision":"deny"'
+        run: echo "$PAYLOAD" | ~/.kotoribin/bin/claude-gh-admission-hook | grep '"permissionDecision":"deny"'
 
   read-only:
     name: should restrict GitHub access to read-only permission

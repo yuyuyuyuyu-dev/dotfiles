@@ -29,12 +29,12 @@ It also denies writes sent straight to the GitHub API with `curl` or `wget`, inc
 
 ### Requirements
 
-- [kotlinstall](https://github.com/yuyuyuyuyu-dev/kotlinstall)
+- [kotoribin](https://github.com/yuyuyuyuyu-dev/kotoribin)
 
 ### Install the hook
 
 ```bash
-kotlinstall install https://github.com/yuyuyuyuyu-dev/dotfiles.git --subdirectory=claude-gh-admission-hook
+kotoribin install https://github.com/yuyuyuyuyu-dev/dotfiles.git --subdirectory=claude-gh-admission-hook
 ```
 
 ### Register the hook

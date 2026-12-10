@@ -12,7 +12,7 @@ if [[ -e "$HOME/.cargo/env" ]]; then
 	. "$HOME/.cargo/env"
 fi
 
-export PATH="$HOME/.kotlinstall/bin:$PATH"
+export PATH="$HOME/.kotoribin/bin:$PATH"
 
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
 export SDKMAN_DIR="$HOME/.sdkman"
