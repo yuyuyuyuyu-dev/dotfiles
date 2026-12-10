@@ -26,7 +26,7 @@ if [ -f "$HOME/.cargo/env" ]; then
   . "$HOME/.cargo/env"
 fi
 
-export PATH="$HOME/.kotlinstall/bin:$PATH"
+export PATH="$HOME/.kotoribin/bin:$PATH"
 
 export PATH=$HOME/.local/bin:$PATH
 

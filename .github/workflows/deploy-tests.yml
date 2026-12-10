@@ -119,15 +119,15 @@ jobs:
       # Assert
       - run: test "$(readlink -f "${RUNNER_TEMP}/home/.vimrc")" = "$(readlink -f "${GITHUB_WORKSPACE}/.vimrc")"
 
-  without-kotlinstall:
-    name: should deploy everything else when kotlinstall is missing
+  without-kotoribin:
+    name: should deploy everything else when kotoribin is missing
     runs-on: ubuntu-latest
     steps:
       # Arrange
       - uses: actions/checkout@v7
 
       - run: |
-          test -z "$(command -v kotlinstall)"
+          test -z "$(command -v kotoribin)"
           mkdir "${RUNNER_TEMP}/home"
 
       # Act
