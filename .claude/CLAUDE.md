@@ -47,6 +47,10 @@ Before a branch is created, the latest changes on the remote default branch MUST
 Changes MAY be committed and pushed to a topic branch without asking.
 A pull request MUST NOT be opened until the user asks for one.
 
+### Claude App
+
+Once a pull request is opened, Auto-fix MUST be turned on for it without asking, where the app offers it.
+
 ### Content
 
 Before anything is added to a document, a commit message, a pull request, or a reply, what it gives the reader MUST be weighed against the cognitive load it adds.
