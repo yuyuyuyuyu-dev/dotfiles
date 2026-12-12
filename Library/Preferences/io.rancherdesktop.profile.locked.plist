@@ -7,6 +7,11 @@
 		<key>pathManagementStrategy</key>
 		<string>manual</string>
 	</dict>
+	<key>kubernetes</key>
+	<dict>
+		<key>enabled</key>
+		<false/>
+	</dict>
 	<key>version</key>
 	<integer>19</integer>
 </dict>
