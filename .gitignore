@@ -1,5 +1,6 @@
 .DS_Store
 .config/*
+!.config/claude-gh-admission-hook
 !.config/fish
 .config/fish/*
 !.config/fish/config.fish
@@ -16,7 +17,4 @@
 .docker/*
 !.docker/config.json
 __pycache__/
-claude-gh-admission-hook/.gradle/
-claude-gh-admission-hook/.kotlin/
-claude-gh-admission-hook/build/
 node_modules/
