@@ -1,0 +1,14 @@
+[github.repository]
+access = "own"
+
+[github.repository.branch]
+push-non-default = "allow"
+force-push-non-default = "ask"
+
+[github.repository.pull-request]
+create-draft = "ask"
+edit-draft = "ask"
+
+[github.repository.release]
+create-draft = "ask"
+edit-draft = "ask"

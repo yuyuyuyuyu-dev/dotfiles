@@ -5,8 +5,8 @@ import sys
 
 from deploy.shared import paths
 
-REPOSITORY = "https://github.com/yuyuyuyuyu-dev/dotfiles.git"
 HOOK = "claude-gh-admission-hook"
+REPOSITORY = f"https://github.com/yuyuyuyuyu-dev/{HOOK}.git"
 KOTORIBIN_BIN = os.path.join(paths.HOME_DIR, ".kotoribin", "bin")
 
 
@@ -20,15 +20,7 @@ def setup_claude_gh_admission_hook():
         print(f"[SKIP] kotoribin was not found, so {HOOK} was not installed.")
     else:
         print(f"[ACTION] Installing {HOOK} from {REPOSITORY}")
-        result = subprocess.run(
-            [
-                kotoribin,
-                "install",
-                REPOSITORY,
-                f"--subdirectory={HOOK}",
-            ],
-            check=False,
-        )
+        result = subprocess.run([kotoribin, "install", REPOSITORY], check=False)
         if result.returncode != 0:
             print(
                 f"[ERROR] kotoribin install failed, so {HOOK} is missing or out of date.",

@@ -139,6 +139,74 @@ jobs:
             test "$(readlink -f "${RUNNER_TEMP}/home/$link")" = "$(readlink -f "${GITHUB_WORKSPACE}/$link")"
           done
 
+  admission-hook-configuration:
+    name: should deploy a configuration that claude-gh-admission-hook follows
+    runs-on: ubuntu-latest
+    steps:
+      # Arrange
+      - uses: actions/checkout@v7
+
+      - uses: yuyuyuyuyu-dev/repo-config/.github/actions/setup-jdk-and-gradle@main
+
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/yuyuyuyuyu-dev/kotoribin/main/install-kotoribin.main.kts | kotlinr -howtorun .main.kts /dev/stdin
+          echo "${HOME}/.kotoribin/bin" >> "${GITHUB_PATH}"
+
+      - name: put a stand-in for gh on the PATH, for a GitHub that holds drafts in a repository the user owns
+        run: |
+          mkdir "${RUNNER_TEMP}/github"
+          cat > "${RUNNER_TEMP}/github/gh" <<'EOF'
+          #!/bin/sh
+          case "$*" in
+            *graphql*) echo "owner owner" ;;
+            "pr view"*) echo "OPEN true" ;;
+            "release view"*) echo true ;;
+            *) echo "HTTP/2.0 404 Not Found" ;;
+          esac
+          EOF
+          chmod +x "${RUNNER_TEMP}/github/gh"
+          echo "${RUNNER_TEMP}/github" >> "${GITHUB_PATH}"
+
+      - name: check out a non-default branch of a repository that has a remote
+        run: |
+          git init --quiet --initial-branch=main "${RUNNER_TEMP}/work"
+          cd "${RUNNER_TEMP}/work"
+          touch file
+          git add file
+          git -c user.name=x -c user.email=x@example.com commit --quiet -m x
+          git clone --quiet --bare . "${RUNNER_TEMP}/remote.git"
+          git remote add origin "${RUNNER_TEMP}/remote.git"
+          git switch --quiet -c feat/x
+
+      # Act
+      - run: |
+          mkdir "${RUNNER_TEMP}/home"
+          HOME="${RUNNER_TEMP}/home" python3 -m deploy linux < /dev/null
+
+      # Assert
+      - working-directory: ${{ runner.temp }}/work
+        run: |
+          while read -r expected command; do
+            decision=$(jq -nc --arg command "$command" '{tool_name: "Bash", tool_input: {command: $command}}' \
+              | env -u XDG_CONFIG_HOME HOME="${RUNNER_TEMP}/home" "${RUNNER_TEMP}/home/.kotoribin/bin/claude-gh-admission-hook" \
+              | jq -r .hookSpecificOutput.permissionDecision)
+            test "${decision:-pass}" = "$expected" || {
+              echo "::error::'$command' got '${decision:-pass}', expected '$expected'"
+              exit 1
+            }
+          done <<'EOF'
+          pass git push -u origin refs/heads/feat/x
+          ask git push --force-with-lease -u origin refs/heads/feat/x
+          deny git push origin refs/heads/main
+          deny git push origin refs/tags/v1.0.0
+          ask gh pr create -R github.com/owner/repo --draft --title x --body y
+          deny gh pr create -R github.com/owner/repo --title x --body y
+          ask gh pr edit 5 -R github.com/owner/repo --body z
+          ask gh release create v1.0.0 -R github.com/owner/repo --draft --title x --notes y
+          deny gh release create v1.0.0 -R github.com/owner/repo --title x --notes y
+          ask gh release edit v1.0.0 -R github.com/owner/repo --notes z
+          EOF
+
   existing-git-settings:
     name: should add its git settings while keeping the ones already in ~/.gitconfig
     runs-on: ubuntu-latest
