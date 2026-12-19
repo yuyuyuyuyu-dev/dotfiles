@@ -7,6 +7,7 @@ from deploy.shared.setup_git import setup_git
 from deploy.shared.setup_ideavim import setup_ideavim
 from deploy.shared.setup_rancher_desktop import setup_rancher_desktop
 from deploy.shared.setup_tmux import setup_tmux
+from deploy.shared.setup_topgrade import setup_topgrade_for_mac
 from deploy.shared.setup_vim import setup_vim
 from deploy.shared.setup_zsh import setup_zsh
 
@@ -27,6 +28,8 @@ def deploy_to_mac():
     setup_gemini()
 
     deploy_configs()
+
+    setup_topgrade_for_mac()
 
     setup_rancher_desktop()
 

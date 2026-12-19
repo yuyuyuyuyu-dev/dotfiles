@@ -1,0 +1,10 @@
+[misc]
+disable = ["system"]
+[commands]
+"macOS updates without a restart" = '''python3 -c '
+import subprocess, sys
+listing = subprocess.run(["softwareupdate", "--list"], stdout=subprocess.PIPE, text=True, check=True).stdout
+updates = listing.split("* Label: ")[1:]
+labels_without_restart = [update.splitlines()[0].strip() for update in updates if "Action:" not in update]
+sys.exit(subprocess.run(["softwareupdate", "--install", *labels_without_restart]).returncode if labels_without_restart else 0)
+' '''
