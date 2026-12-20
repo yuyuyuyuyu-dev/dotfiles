@@ -1,5 +1,5 @@
 [misc]
-no_self_update = true
+disable = ["self_update"]
 [containers]
 ignored_containers = ["ghcr.io/rancher-sandbox/rancher-desktop/rdx-proxy:latest"]
 [commands]
