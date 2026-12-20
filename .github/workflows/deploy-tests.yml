@@ -208,7 +208,7 @@ jobs:
           EOF
 
   topgrade-macos-updates:
-    name: should make topgrade on macOS install only the macOS updates that need no restart
+    name: should keep topgrade from updating macOS
     runs-on: macos-latest
     steps:
       # Arrange
@@ -216,43 +216,18 @@ jobs:
 
       - run: brew install topgrade
 
-      - name: put a stand-in for softwareupdate on the PATH, for an Apple that offers updates with and without a restart
-        run: |
-          mkdir "${RUNNER_TEMP}/apple"
-          cat > "${RUNNER_TEMP}/apple/softwareupdate" <<'EOF'
-          #!/bin/sh
-          if [ "$1" = --list ]; then
-            echo "* Label: Command Line Tools for Xcode-27.3"
-            echo "	Title: Command Line Tools for Xcode, Version: 27.3, Size: 1KiB, Recommended: YES, "
-            echo "* Label: macOS 27.4-27E100"
-            echo "	Title: macOS 27.4, Version: 27.4, Size: 1KiB, Recommended: YES, Action: restart, "
-            echo "* Label: Safari27.4-1"
-            echo "	Title: Safari, Version: 27.4, Size: 1KiB, Recommended: YES, "
-          else
-            printf '%s\n' "$@" >> "${RUNNER_TEMP}/installation"
-          fi
-          EOF
-          chmod +x "${RUNNER_TEMP}/apple/softwareupdate"
-          echo "${RUNNER_TEMP}/apple" >> "${GITHUB_PATH}"
-
       - run: |
           mkdir "${RUNNER_TEMP}/home"
           HOME="${RUNNER_TEMP}/home" python3 -m deploy mac < /dev/null
 
       # Act
       - run: |
-          env -u XDG_CONFIG_HOME HOME="${RUNNER_TEMP}/home" topgrade --no-ask-retry \
-            --only custom_commands --custom-commands "macOS updates without a restart" < /dev/null
-          env -u XDG_CONFIG_HOME HOME="${RUNNER_TEMP}/home" topgrade --no-ask-retry --dry-run \
+          env -u XDG_CONFIG_HOME HOME="${RUNNER_TEMP}/home" topgrade --dry-run --no-ask-retry \
             < /dev/null > "${RUNNER_TEMP}/dry-run"
 
       # Assert
       - run: |
-          printf '%s\n' --install "Command Line Tools for Xcode-27.3" Safari27.4-1 \
-            | diff - "${RUNNER_TEMP}/installation"
-
-      - run: |
-          ! grep -F "softwareupdate --install --all" "${RUNNER_TEMP}/dry-run"
+          ! grep softwareupdate "${RUNNER_TEMP}/dry-run"
 
   existing-git-settings:
     name: should add its git settings while keeping the ones already in ~/.gitconfig
