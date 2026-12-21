@@ -25,10 +25,10 @@ Where the license is unclear or cannot be complied with, the library MUST NOT be
 
 ### Tests
 
-A test MAY be added without asking.
-A specification MUST NOT be added until the user explicitly asks for one.
-The name of a test case in a specification MUST state a promise made to the user, not a behavior of the code.
-The name of a test case in a specification SHOULD start with "should", unless the language, the test framework, or the project's own conventions call for another form.
+A non-spec test MAY be added without asking.
+A spec test MUST NOT be added until the user explicitly asks for one.
+The name of a spec test case MUST state a promise made to the user, not a behavior of the code.
+The name of a spec test case SHOULD start with "should", unless the language, the test framework, or the project's own conventions call for another form.
 A test case MUST run from as near the entry point as it can to as near the outside as it can.
 An external server MUST be replaced with a fake.
 Any other part MUST NOT be replaced with a fake, with only these exceptions:
@@ -56,9 +56,9 @@ Once a pull request is opened, Auto-fix MUST be turned on for it without asking,
 
 Before anything is added to a document, a commit message, a pull request, or a reply, what it gives the reader MUST be weighed against the cognitive load it adds.
 What does not earn its load MUST NOT be written, because writing that costs too much to read goes unread.
-That a specification guarantees a behavior MUST NOT be taken as a reason to write it in a document; only what it gives the reader can be.
-A document, including a README, MUST NOT claim any behavior that no specification guarantees, because the specifications alone define the official features.
-Where a behavior earns its place in a document but no specification guarantees it, a specification for it SHOULD be proposed to the user, along with what the behavior gives the reader.
+That a spec test guarantees a behavior MUST NOT be taken as a reason to write it in a document; only what it gives the reader can be.
+A document, including a README, MUST NOT claim any behavior that no spec test guarantees, because the spec tests alone define the official features.
+Where a behavior earns its place in a document but no spec test guarantees it, a spec test for it SHOULD be proposed to the user, along with what the behavior gives the reader.
 
 ### Structure
 
