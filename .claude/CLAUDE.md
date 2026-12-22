@@ -10,8 +10,8 @@ The only exceptions, allowed in a test case alone:
 
 ### Design
 
-Whether something can be reused MUST NOT be considered.
-Whether the result is how it should be MUST be considered instead.
+A design MUST be decided by whether the result is how it should be, not by whether something can be reused.
+Code that serves different purposes MUST NOT be merged into one, even where the lines are identical, because the match is a coincidence and the code means different things.
 
 ### Naming
 
