@@ -12,3 +12,6 @@ edit-draft = "ask"
 [github.repository.release]
 create-draft = "ask"
 edit-draft = "ask"
+
+[github.repository.actions]
+re-run = "allow"
