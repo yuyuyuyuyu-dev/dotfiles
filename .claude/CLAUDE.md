@@ -47,6 +47,7 @@ Work MUST be done on a topic branch unless the user explicitly says otherwise.
 Before a branch is created, the latest changes on the remote default branch MUST be pulled in.
 Changes MAY be committed and pushed to a topic branch without asking.
 A pull request MUST NOT be opened until the user asks for one.
+Anything posted to GitHub MUST refer to an issue or a pull request of a repository the user does not own in inline code, such as `owner/repo#123`, and never as a link, because each link adds a mention there under the user's name, and many of them bury the discussion.
 
 ### Claude App
 
