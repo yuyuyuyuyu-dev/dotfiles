@@ -4,10 +4,8 @@ __all__ = [
     "paths",
     "setup_bash",
     "setup_claude",
-    "setup_gemini",
     "setup_git",
     "setup_ideavim",
-    "setup_tmux",
     "setup_vim",
     "setup_zsh",
 ]

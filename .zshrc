@@ -1,7 +1,6 @@
  PROMPT='[%~] 🍓 %(?.%F{#bbdefb}.%F{#dc143c})❯%f '
 
 alias less="less -cmN"
-alias gemini='gemini -m gemini-2.5-flash'
 
 setopt auto_cd
 
