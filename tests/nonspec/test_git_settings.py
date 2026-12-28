@@ -1,0 +1,50 @@
+import subprocess
+
+
+def test_adds_its_git_settings_while_keeping_the_ones_already_in_gitconfig(
+    deploy, home
+):
+    # Arrange
+    gitconfig = home / ".gitconfig"
+    subprocess.run(
+        ["git", "config", "--file", gitconfig, "user.name", "Someone"], check=True
+    )
+
+    # Act
+    deploy(platform="linux")
+
+    # Assert
+    settings = subprocess.run(
+        ["git", "config", "--file", gitconfig, "--list"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    assert sorted(settings) == [
+        "core.autocrlf=input",
+        "core.pager=LESSCHARSET=utf-8 less -cmN",
+        "user.name=Someone",
+    ]
+
+
+def test_makes_git_on_android_ignore_the_files_that_the_ignore_file_lists(
+    deploy, environment, tmp_path
+):
+    # Arrange
+    repository = tmp_path / "repository"
+    subprocess.run(["git", "init", "--quiet", repository], check=True)
+    (repository / ".DS_Store").touch()
+
+    # Act
+    deploy(platform="android")
+
+    # Assert
+    status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=repository,
+        env=environment,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    assert status == ""
