@@ -264,7 +264,7 @@ jobs:
 
       # Assert
       - run: |
-          for link in .bash_profile .bashrc .vimrc .gemini/GEMINI.md; do
+          for link in .bash_profile .bashrc .vimrc; do
             test "$(readlink -f "${RUNNER_TEMP}/home/$link")" = "$(readlink -f "${GITHUB_WORKSPACE}/$link")"
           done
 
@@ -302,6 +302,4 @@ jobs:
             /home/fresh/.bash_profile
             /home/fresh/.bashrc
             /home/fresh/.vimrc
-            /home/fresh/.gemini
-            /home/fresh/.gemini/GEMINI.md
             /home/fresh/.gitconfig

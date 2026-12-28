@@ -22,8 +22,8 @@ jobs:
             links: >-
               .bash_profile .bashrc
               .zshrc .zprofile .zshenv .zlogout
-              .vimrc .ideavimrc .tmux.conf
-              .claude/CLAUDE.md .claude/rules .claude/skills/merged .gemini/GEMINI.md
+              .vimrc .ideavimrc
+              .claude/CLAUDE.md .claude/rules .claude/skills/merged
               .config
           - platform: linux
             name: Linux
