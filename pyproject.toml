@@ -8,7 +8,9 @@ package = false
 
 [dependency-groups]
 dev = ["ruff>=0.16.3"]
-test = ["pytest>=8.4.2", "topgrade>=18.0.0"]
+test = ["pytest>=8.4.2", "topgrade>=18.0.0; sys_platform == 'darwin'"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = ["--strict-markers", "--import-mode=importlib"]
+markers = ["macos: runs on macOS, while every other test runs on Linux"]

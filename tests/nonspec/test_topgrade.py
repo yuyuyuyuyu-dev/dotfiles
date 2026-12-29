@@ -1,7 +1,10 @@
 import subprocess
 
+import pytest
 
-def test_keeps_topgrade_from_updating_the_operating_system(deploy, environment):
+
+@pytest.mark.macos
+def test_keeps_topgrade_from_updating_macos(deploy, environment):
     # Arrange
     deploy(platform="mac")
 
@@ -17,4 +20,4 @@ def test_keeps_topgrade_from_updating_the_operating_system(deploy, environment):
 
     # Assert
     assert "Dry running" in dry_run
-    assert "System update" not in dry_run
+    assert "softwareupdate" not in dry_run

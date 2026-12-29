@@ -10,9 +10,19 @@ permissions:
   contents: read
 
 jobs:
-  non-spec-tests:
-    name: non-spec tests
-    runs-on: ubuntu-latest
+  tests:
+    name: ${{ matrix.name }} tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            runner: macos-latest
+            marker: macos
+          - name: Linux
+            runner: ubuntu-latest
+            marker: not macos
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
 
@@ -26,4 +36,4 @@ jobs:
         with:
           enable-cache: true
 
-      - run: uv run --frozen --only-group test pytest
+      - run: uv run --frozen --only-group test pytest -m "${{ matrix.marker }}"

@@ -27,7 +27,7 @@ dev = [
 test = [
     { name = "pytest", version = "8.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "pytest", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
-    { name = "topgrade" },
+    { name = "topgrade", marker = "sys_platform == 'darwin'" },
 ]
 
 [package.metadata]
@@ -36,7 +36,7 @@ test = [
 dev = [{ name = "ruff", specifier = ">=0.16.3" }]
 test = [
     { name = "pytest", specifier = ">=8.4.2" },
-    { name = "topgrade", specifier = ">=18.0.0" },
+    { name = "topgrade", marker = "sys_platform == 'darwin'", specifier = ">=18.0.0" },
 ]
 
 [[package]]
@@ -279,11 +279,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/97/6f/feacacb32079e8f6f
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a4/d3/bf17323fbff01d0955a8d272cbf771120769a58fa1683c84758a9d2d1efe/topgrade-18.0.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:ff7bed1b2a927dd1fb140ca621a3ffd61c0d9ec5ae1f68949c88f38249392817", size = 3132181, upload-time = "2026-12-06T16:22:04.924Z" },
     { url = "https://files.pythonhosted.org/packages/28/ef/9068a32f06c503d438335ac06db49d52f2553f58da77a4a469df30a7cd26/topgrade-18.0.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:932a6754cf62226b9b3c02d0bd618482481e9230a70d125ebb00a90982fca125", size = 2895888, upload-time = "2026-12-06T16:22:06.829Z" },
-    { url = "https://files.pythonhosted.org/packages/28/5a/9844a7c70dbde2a4b540688856b816a70c3291d500a37c52cab3a31b4b50/topgrade-18.0.0-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:ca2d3dd9ce54a0e9dc624cb1583cc1adada2dd989b958de69afeebc316c03bb0", size = 6480484, upload-time = "2026-12-06T16:22:09.001Z" },
-    { url = "https://files.pythonhosted.org/packages/b7/8f/bed3193ab8fd2da089c087be4faf3af76fe51870262ffc95dcc4928b2f2e/topgrade-18.0.0-py3-none-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:7a7dc1e543fc14545d8455073a134fa57b3ebefde6f1289e4f47bb433b7e7733", size = 6443555, upload-time = "2026-12-06T16:22:11.195Z" },
-    { url = "https://files.pythonhosted.org/packages/7c/da/3a27d84dbc2d3d516ba5926f7d3fb12056ebbf7e16cebb7a344d0150e83c/topgrade-18.0.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:f066e092cc0f49c7d0a1b03ebbefa4eef68ef44d97def8fcb7e97bb7d2f95efb", size = 6889289, upload-time = "2026-12-06T16:22:13.177Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/47/1c99505bb2808464576c509ab38b886ad8a5844cd0c2721c5eeb44bcaf03/topgrade-18.0.0-py3-none-win32.whl", hash = "sha256:35b342b3761e233e5bd1d6ab5af217989ea1bbcecfc8fcae076a84cbbf1190ce", size = 2694046, upload-time = "2026-12-06T16:22:14.99Z" },
-    { url = "https://files.pythonhosted.org/packages/48/d5/229611a212de3613bd5fef913a58131c9e01586566260bea12cc10bcd559/topgrade-18.0.0-py3-none-win_amd64.whl", hash = "sha256:e5227facd964fcf6be7eca5e603fdef8cf37a0d0d3a91abb1f71277a1e0a8fd8", size = 3039872, upload-time = "2026-12-06T16:22:16.719Z" },
 ]
 
 [[package]]

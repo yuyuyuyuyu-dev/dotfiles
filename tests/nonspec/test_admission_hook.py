@@ -1,4 +1,3 @@
-import json
 import os
 import subprocess
 from pathlib import Path
@@ -40,7 +39,7 @@ def repository_on_a_topic_branch(tmp_path):
 
 
 def test_deploys_a_configuration_that_the_admission_hook_follows(
-    deploy, home, environment, repository_on_a_topic_branch
+    deploy, decide_with_admission_hook, environment, repository_on_a_topic_branch
 ):
     # Arrange
     environment_with_github = {
@@ -64,19 +63,12 @@ def test_deploys_a_configuration_that_the_admission_hook_follows(
     deploy(platform="linux", environment=environment_with_github)
 
     # Assert
-    def decide(command):
-        answer = subprocess.run(
-            [home / ".kotoribin" / "bin" / "claude-gh-admission-hook"],
-            cwd=repository_on_a_topic_branch,
-            env=environment_with_github,
-            input=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}),
-            stdout=subprocess.PIPE,
-            text=True,
-            check=True,
-        ).stdout
-        if not answer:
-            return "pass"
-        return json.loads(answer)["hookSpecificOutput"]["permissionDecision"]
-
-    decisions = {command: decide(command) for command in expected_decisions}
+    decisions = {
+        command: decide_with_admission_hook(
+            command=command,
+            working_directory=repository_on_a_topic_branch,
+            environment=environment_with_github,
+        )
+        for command in expected_decisions
+    }
     assert decisions == expected_decisions

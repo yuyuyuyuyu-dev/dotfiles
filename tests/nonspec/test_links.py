@@ -1,7 +1,10 @@
 import pytest
 
 
-@pytest.mark.parametrize("platform", ["mac", "linux", "android"])
+@pytest.mark.parametrize(
+    "platform",
+    [pytest.param("mac", marks=pytest.mark.macos), "linux", "android"],
+)
 def test_deploys_again_without_asking_anything(deploy, platform):
     # Arrange
     deploy(platform=platform)
