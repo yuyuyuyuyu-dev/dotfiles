@@ -1,20 +1,18 @@
 import argparse
 import os
 from pathlib import Path
+from typing import get_args
 
-from deploy.deploy import deploy
+from deploy.deploy import Platform, deploy
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Deploy dotfiles to a specified platform."
     )
-    subparsers = parser.add_subparsers(
-        dest="platform", required=True, help="Platform to deploy to"
+    parser.add_argument(
+        "platform", choices=get_args(Platform), help="Platform to deploy to"
     )
-    subparsers.add_parser("android", help="Deploy to Android")
-    subparsers.add_parser("linux", help="Deploy to Linux")
-    subparsers.add_parser("mac", help="Deploy to Mac")
 
     deploy(
         platform=parser.parse_args().platform,
