@@ -16,7 +16,7 @@ test = ["pytest>=8.4.2", "topgrade>=18.0.0; sys_platform == 'darwin'"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = ["--strict-markers", "--import-mode=importlib"]
+addopts = ["--strict-markers"]
 markers = ["macos: runs on macOS, while every other test runs on Linux"]
 
 [tool.mypy]
