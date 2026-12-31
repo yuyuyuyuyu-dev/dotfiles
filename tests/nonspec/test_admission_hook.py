@@ -4,17 +4,20 @@ from pathlib import Path
 
 import pytest
 
+from tests.admission_hook import AdmissionHook
+from tests.deploy_command import DeployCommand
+
 GITHUB = Path(__file__).with_name(
     "github-that-holds-drafts-in-a-repository-the-user-owns"
 )
 
 
 @pytest.fixture
-def repository_on_a_topic_branch(tmp_path):
+def repository_on_a_topic_branch(tmp_path: Path) -> Path:
     repository = tmp_path / "repository"
     remote = tmp_path / "remote.git"
 
-    def git(*arguments):
+    def git(*arguments: str) -> None:
         subprocess.run(["git", *arguments], cwd=repository, check=True)
 
     repository.mkdir()
@@ -39,8 +42,11 @@ def repository_on_a_topic_branch(tmp_path):
 
 
 def test_deploys_a_configuration_that_the_admission_hook_follows(
-    deploy, decide_with_admission_hook, environment, repository_on_a_topic_branch
-):
+    deploy: DeployCommand,
+    admission_hook: AdmissionHook,
+    environment: dict[str, str],
+    repository_on_a_topic_branch: Path,
+) -> None:
     # Arrange
     environment_with_github = {
         **environment,
@@ -64,7 +70,7 @@ def test_deploys_a_configuration_that_the_admission_hook_follows(
 
     # Assert
     decisions = {
-        command: decide_with_admission_hook(
+        command: admission_hook.decide(
             command=command,
             working_directory=repository_on_a_topic_branch,
             environment=environment_with_github,

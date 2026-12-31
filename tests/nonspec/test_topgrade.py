@@ -2,9 +2,13 @@ import subprocess
 
 import pytest
 
+from tests.deploy_command import DeployCommand
+
 
 @pytest.mark.macos
-def test_keeps_topgrade_from_updating_macos(deploy, environment):
+def test_keeps_topgrade_from_updating_macos(
+    deploy: DeployCommand, environment: dict[str, str]
+) -> None:
     # Arrange
     deploy(platform="mac")
 

@@ -1,17 +1,18 @@
-import json
 import os
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
+
+from tests.admission_hook import AdmissionHook
+from tests.deploy_command import DeployCommand
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
-def checkout(tmp_path):
+def checkout(tmp_path: Path) -> Path:
     listing = subprocess.run(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
         cwd=REPOSITORY,
@@ -30,14 +31,14 @@ def checkout(tmp_path):
 
 
 @pytest.fixture
-def home(tmp_path):
+def home(tmp_path: Path) -> Path:
     directory = tmp_path / "home"
     directory.mkdir()
     return directory
 
 
 @pytest.fixture
-def environment(home):
+def environment(home: Path) -> dict[str, str]:
     inherited = {
         name: value for name, value in os.environ.items() if name != "XDG_CONFIG_HOME"
     }
@@ -45,7 +46,7 @@ def environment(home):
 
 
 @pytest.fixture
-def environment_without_kotoribin(environment):
+def environment_without_kotoribin(environment: dict[str, str]) -> dict[str, str]:
     directories = [
         directory
         for directory in environment["PATH"].split(os.pathsep)
@@ -55,34 +56,16 @@ def environment_without_kotoribin(environment):
 
 
 @pytest.fixture
-def deploy(checkout, environment_without_kotoribin):
-    def run(platform, answer="", environment=environment_without_kotoribin):
-        subprocess.run(
-            [sys.executable, "-m", "deploy", platform],
-            cwd=checkout,
-            env=environment,
-            input=answer,
-            text=True,
-            check=True,
-        )
-
-    return run
+def deploy(
+    checkout: Path, environment_without_kotoribin: dict[str, str]
+) -> DeployCommand:
+    return DeployCommand(
+        checkout=checkout, default_environment=environment_without_kotoribin
+    )
 
 
 @pytest.fixture
-def decide_with_admission_hook(home):
-    def decide(command, working_directory, environment):
-        answer = subprocess.run(
-            [home / ".kotoribin" / "bin" / "claude-gh-admission-hook"],
-            cwd=working_directory,
-            env=environment,
-            input=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}),
-            stdout=subprocess.PIPE,
-            text=True,
-            check=True,
-        ).stdout
-        if not answer:
-            return "pass"
-        return json.loads(answer)["hookSpecificOutput"]["permissionDecision"]
-
-    return decide
+def admission_hook(home: Path) -> AdmissionHook:
+    return AdmissionHook(
+        executable=home / ".kotoribin" / "bin" / "claude-gh-admission-hook"
+    )

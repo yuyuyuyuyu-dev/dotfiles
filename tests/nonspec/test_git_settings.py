@@ -1,9 +1,12 @@
 import subprocess
+from pathlib import Path
+
+from tests.deploy_command import DeployCommand
 
 
 def test_adds_its_git_settings_while_keeping_the_ones_already_in_gitconfig(
-    deploy, home
-):
+    deploy: DeployCommand, home: Path
+) -> None:
     # Arrange
     gitconfig = home / ".gitconfig"
     subprocess.run(
@@ -28,8 +31,8 @@ def test_adds_its_git_settings_while_keeping_the_ones_already_in_gitconfig(
 
 
 def test_makes_git_on_android_ignore_the_files_that_the_ignore_file_lists(
-    deploy, environment, tmp_path
-):
+    deploy: DeployCommand, environment: dict[str, str], tmp_path: Path
+) -> None:
     # Arrange
     repository = tmp_path / "repository"
     subprocess.run(["git", "init", "--quiet", repository], check=True)
