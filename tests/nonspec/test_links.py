@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.deploy_command import DeployCommand, Platform
+from deploy.deploy import Platform, deploy
 
 
 @dataclass(frozen=True)
@@ -29,18 +29,36 @@ FILE_OR_DIRECTORY_ALREADY_IN_PLACE = [
     [pytest.param("mac", marks=pytest.mark.macos), "linux", "android"],
 )
 def test_deploys_again_without_asking_anything(
-    deploy: DeployCommand, platform: Platform
+    home: Path,
+    checkout: Path,
+    environment_without_kotoribin: dict[str, str],
+    platform: Platform,
 ) -> None:
     # Arrange
-    deploy(platform=platform)
+    deploy(
+        platform=platform,
+        home=home,
+        dotfiles=checkout,
+        environment=environment_without_kotoribin,
+        ask=pytest.fail,
+    )
 
     # Act & Assert
-    deploy(platform=platform)
+    deploy(
+        platform=platform,
+        home=home,
+        dotfiles=checkout,
+        environment=environment_without_kotoribin,
+        ask=pytest.fail,
+    )
 
 
 @pytest.mark.parametrize("already_in_place", FILE_OR_DIRECTORY_ALREADY_IN_PLACE)
 def test_replaces_what_is_already_in_place_once_the_user_agrees(
-    deploy: DeployCommand, checkout: Path, home: Path, already_in_place: AlreadyInPlace
+    home: Path,
+    checkout: Path,
+    environment_without_kotoribin: dict[str, str],
+    already_in_place: AlreadyInPlace,
 ) -> None:
     # Arrange
     existing_file = home / already_in_place.file_with_content
@@ -48,7 +66,13 @@ def test_replaces_what_is_already_in_place_once_the_user_agrees(
     existing_file.write_text("mine")
 
     # Act
-    deploy(platform="linux", answer="y\n")
+    deploy(
+        platform="linux",
+        home=home,
+        dotfiles=checkout,
+        environment=environment_without_kotoribin,
+        ask=lambda question: "y",
+    )
 
     # Assert
     replaced = already_in_place.path
@@ -57,7 +81,10 @@ def test_replaces_what_is_already_in_place_once_the_user_agrees(
 
 @pytest.mark.parametrize("already_in_place", FILE_OR_DIRECTORY_ALREADY_IN_PLACE)
 def test_keeps_what_is_already_in_place_when_the_user_declines_and_deploys_the_rest(
-    deploy: DeployCommand, checkout: Path, home: Path, already_in_place: AlreadyInPlace
+    home: Path,
+    checkout: Path,
+    environment_without_kotoribin: dict[str, str],
+    already_in_place: AlreadyInPlace,
 ) -> None:
     # Arrange
     existing_file = home / already_in_place.file_with_content
@@ -65,7 +92,13 @@ def test_keeps_what_is_already_in_place_when_the_user_declines_and_deploys_the_r
     existing_file.write_text("mine")
 
     # Act
-    deploy(platform="linux", answer="n\n")
+    deploy(
+        platform="linux",
+        home=home,
+        dotfiles=checkout,
+        environment=environment_without_kotoribin,
+        ask=lambda question: "n",
+    )
 
     # Assert
     assert not (home / already_in_place.path).is_symlink()
@@ -74,7 +107,10 @@ def test_keeps_what_is_already_in_place_when_the_user_declines_and_deploys_the_r
 
 
 def test_points_a_link_that_leads_elsewhere_back_to_the_checkout_without_asking(
-    deploy: DeployCommand, checkout: Path, home: Path, tmp_path: Path
+    home: Path,
+    checkout: Path,
+    environment_without_kotoribin: dict[str, str],
+    tmp_path: Path,
 ) -> None:
     # Arrange
     elsewhere = tmp_path / "elsewhere"
@@ -82,20 +118,31 @@ def test_points_a_link_that_leads_elsewhere_back_to_the_checkout_without_asking(
     (home / ".vimrc").symlink_to(elsewhere)
 
     # Act
-    deploy(platform="linux")
+    deploy(
+        platform="linux",
+        home=home,
+        dotfiles=checkout,
+        environment=environment_without_kotoribin,
+        ask=pytest.fail,
+    )
 
     # Assert
     assert (home / ".vimrc").resolve() == (checkout / ".vimrc").resolve()
 
 
 def test_deploys_everything_else_when_kotoribin_is_missing(
-    deploy: DeployCommand,
-    checkout: Path,
     home: Path,
+    checkout: Path,
     environment_without_kotoribin: dict[str, str],
 ) -> None:
     # Act
-    deploy(platform="linux", environment=environment_without_kotoribin)
+    deploy(
+        platform="linux",
+        home=home,
+        dotfiles=checkout,
+        environment=environment_without_kotoribin,
+        ask=pytest.fail,
+    )
 
     # Assert
     links = [
@@ -114,10 +161,18 @@ def test_deploys_everything_else_when_kotoribin_is_missing(
 
 
 def test_links_the_android_configuration_files_to_the_checkout(
-    deploy: DeployCommand, checkout: Path, home: Path
+    home: Path,
+    checkout: Path,
+    environment: dict[str, str],
 ) -> None:
     # Act
-    deploy(platform="android")
+    deploy(
+        platform="android",
+        home=home,
+        dotfiles=checkout,
+        environment=environment,
+        ask=pytest.fail,
+    )
 
     # Assert
     links = [".bash_profile", ".bashrc", ".vimrc"]

@@ -1,7 +1,8 @@
 import os
+from pathlib import Path
+from typing import Callable
 
 from deploy.shared.create_symlink_safely import create_symlink_safely
-from deploy.shared.paths import DOTFILES_ROOT, HOME_DIR
 
 zsh_files = [
     ".zshrc",
@@ -11,14 +12,10 @@ zsh_files = [
 ]
 
 
-def setup_zsh():
+def setup_zsh(home: Path, dotfiles: Path, ask: Callable[[str], str]) -> None:
     print("--- Setting up Zsh configurations ---")
     for zsh_file in zsh_files:
-        source_path = os.path.join(DOTFILES_ROOT, zsh_file)
-        dest_path = os.path.join(HOME_DIR, zsh_file)
-        create_symlink_safely(source_path, dest_path)
+        source_path = os.path.join(dotfiles, zsh_file)
+        dest_path = os.path.join(home, zsh_file)
+        create_symlink_safely(source_path=source_path, dest_path=dest_path, ask=ask)
     print("--- Zsh setup complete ---\n")
-
-
-if __name__ == "__main__":
-    setup_zsh()

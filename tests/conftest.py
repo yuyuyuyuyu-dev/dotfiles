@@ -5,9 +5,6 @@ from pathlib import Path
 
 import pytest
 
-from tests.deploy_command import DeployCommand
-from tests.installed_admission_hook import InstalledAdmissionHook
-
 REPOSITORY = Path(__file__).resolve().parents[1]
 
 
@@ -53,19 +50,3 @@ def environment_without_kotoribin(environment: dict[str, str]) -> dict[str, str]
         if shutil.which("kotoribin", path=directory) is None
     ]
     return {**environment, "PATH": os.pathsep.join(directories)}
-
-
-@pytest.fixture
-def deploy(
-    checkout: Path, environment_without_kotoribin: dict[str, str]
-) -> DeployCommand:
-    return DeployCommand(
-        checkout=checkout, default_environment=environment_without_kotoribin
-    )
-
-
-@pytest.fixture
-def installed_admission_hook(home: Path) -> InstalledAdmissionHook:
-    return InstalledAdmissionHook(
-        executable=home / ".kotoribin" / "bin" / "claude-gh-admission-hook"
-    )

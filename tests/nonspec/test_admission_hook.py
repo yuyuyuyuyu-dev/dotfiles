@@ -1,11 +1,11 @@
+import json
 import os
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from tests.deploy_command import DeployCommand
-from tests.installed_admission_hook import InstalledAdmissionHook
+from deploy.deploy import deploy
 
 GITHUB = Path(__file__).with_name(
     "github-that-holds-drafts-in-a-repository-the-user-owns"
@@ -42,8 +42,8 @@ def repository_on_a_topic_branch(tmp_path: Path) -> Path:
 
 
 def test_deploys_a_configuration_that_the_admission_hook_follows(
-    deploy: DeployCommand,
-    installed_admission_hook: InstalledAdmissionHook,
+    home: Path,
+    checkout: Path,
     environment: dict[str, str],
     repository_on_a_topic_branch: Path,
 ) -> None:
@@ -66,15 +66,28 @@ def test_deploys_a_configuration_that_the_admission_hook_follows(
     }
 
     # Act
-    deploy(platform="linux", environment=environment_with_github)
+    deploy(
+        platform="linux",
+        home=home,
+        dotfiles=checkout,
+        environment=environment_with_github,
+        ask=pytest.fail,
+    )
 
     # Assert
-    decisions = {
-        command: installed_admission_hook.decide(
-            command=command,
-            working_directory=repository_on_a_topic_branch,
-            environment=environment_with_github,
-        )
-        for command in expected_decisions
-    }
+    def decide(command: str) -> str:
+        answer = subprocess.run(
+            [home / ".kotoribin" / "bin" / "claude-gh-admission-hook"],
+            cwd=repository_on_a_topic_branch,
+            env=environment_with_github,
+            input=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}),
+            stdout=subprocess.PIPE,
+            text=True,
+            check=True,
+        ).stdout
+        if not answer:
+            return "pass"
+        return str(json.loads(answer)["hookSpecificOutput"]["permissionDecision"])
+
+    decisions = {command: decide(command=command) for command in expected_decisions}
     assert decisions == expected_decisions

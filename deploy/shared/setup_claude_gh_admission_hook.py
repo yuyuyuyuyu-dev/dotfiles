@@ -2,38 +2,39 @@ import os
 import shutil
 import subprocess
 import sys
-
-from deploy.shared import paths
+from collections.abc import Mapping
+from pathlib import Path
 
 HOOK = "claude-gh-admission-hook"
 REPOSITORY = f"https://github.com/yuyuyuyuyu-dev/{HOOK}.git"
-KOTORIBIN_BIN = os.path.join(paths.HOME_DIR, ".kotoribin", "bin")
 
 
-def setup_claude_gh_admission_hook():
+def setup_claude_gh_admission_hook(home: Path, environment: Mapping[str, str]) -> None:
     print("--- Setting up the admission hook ---")
 
-    kotoribin = shutil.which("kotoribin") or shutil.which(
-        "kotoribin", path=KOTORIBIN_BIN
+    kotoribin = shutil.which("kotoribin", path=environment.get("PATH")) or shutil.which(
+        "kotoribin", path=os.path.join(home, ".kotoribin", "bin")
     )
     if kotoribin is None:
         print(f"[SKIP] kotoribin was not found, so {HOOK} was not installed.")
     else:
         print(f"[ACTION] Installing {HOOK} from {REPOSITORY}")
-        result = subprocess.run([kotoribin, "install", REPOSITORY], check=False)
+        result = subprocess.run(
+            [kotoribin, "install", REPOSITORY], check=False, env=environment
+        )
         if result.returncode != 0:
             print(
                 f"[ERROR] kotoribin install failed, so {HOOK} is missing or out of date.",
                 file=sys.stderr,
             )
 
-    _report_registration()
+    _report_registration(home=home)
 
     print("--- Admission hook setup complete ---\n")
 
 
-def _report_registration():
-    settings_path = os.path.join(paths.HOME_DIR, ".claude", "settings.json")
+def _report_registration(home: Path) -> None:
+    settings_path = os.path.join(home, ".claude", "settings.json")
     try:
         with open(settings_path, encoding="utf-8") as handle:
             settings = handle.read()

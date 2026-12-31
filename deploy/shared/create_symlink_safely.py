@@ -1,9 +1,12 @@
 import os
 import shutil
 import sys
+from typing import Callable
 
 
-def create_symlink_safely(source_path, dest_path):
+def create_symlink_safely(
+    source_path: str, dest_path: str, ask: Callable[[str], str]
+) -> None:
     if not os.path.exists(source_path):
         print(f"[ERROR] Source file not found: {source_path}", file=sys.stderr)
         return
@@ -27,7 +30,7 @@ def create_symlink_safely(source_path, dest_path):
                 print(f"Could not list directory contents: {e}", file=sys.stderr)
             print("--------------------------")
 
-            user_input = input("Do you want to remove it and create a symlink? [y/N]: ")
+            user_input = ask("Do you want to remove it and create a symlink? [y/N]: ")
             if user_input.lower() == "y":
                 try:
                     shutil.rmtree(dest_path)
@@ -53,7 +56,7 @@ def create_symlink_safely(source_path, dest_path):
                 print(f"Could not read file content: {e}", file=sys.stderr)
             print("-----------------------")
 
-            user_input = input("Do you want to remove it and create a symlink? [y/N]: ")
+            user_input = ask("Do you want to remove it and create a symlink? [y/N]: ")
             if user_input.lower() == "y":
                 print(f"[ACTION] Removing file: {dest_path}")
                 os.remove(dest_path)
@@ -63,8 +66,3 @@ def create_symlink_safely(source_path, dest_path):
 
     print(f"[ACTION] Creating symlink: {dest_path} -> {source_path}")
     os.symlink(source_path, dest_path)
-
-
-if __name__ == "__main__":
-    print("This module is intended to be imported and used as a function.")
-    print("Example: create_symlink_safely('/path/to/source', '/path/to/dest')")

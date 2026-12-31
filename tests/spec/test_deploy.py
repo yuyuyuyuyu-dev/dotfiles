@@ -1,21 +1,24 @@
+import json
+import subprocess
 from pathlib import Path
 
 import pytest
 
-from tests.deploy_command import DeployCommand
-from tests.installed_admission_hook import InstalledAdmissionHook
+from deploy.deploy import deploy
 
 
 @pytest.mark.macos
 def test_should_deploy_to_macos(
-    deploy: DeployCommand,
-    installed_admission_hook: InstalledAdmissionHook,
-    checkout: Path,
-    home: Path,
-    environment: dict[str, str],
+    home: Path, checkout: Path, environment: dict[str, str]
 ) -> None:
     # Act
-    deploy(platform="mac", environment=environment)
+    deploy(
+        platform="mac",
+        home=home,
+        dotfiles=checkout,
+        environment=environment,
+        ask=pytest.fail,
+    )
 
     # Assert
     assert_links_lead_to_checkout(
@@ -37,22 +40,20 @@ def test_should_deploy_to_macos(
         home=home,
         checkout=checkout,
     )
-    assert_installed_admission_hook_works(
-        installed_admission_hook=installed_admission_hook,
-        working_directory=checkout,
-        environment=environment,
-    )
+    assert_installed_admission_hook_works(home=home, environment=environment)
 
 
 def test_should_deploy_to_linux(
-    deploy: DeployCommand,
-    installed_admission_hook: InstalledAdmissionHook,
-    checkout: Path,
-    home: Path,
-    environment: dict[str, str],
+    home: Path, checkout: Path, environment: dict[str, str]
 ) -> None:
     # Act
-    deploy(platform="linux", environment=environment)
+    deploy(
+        platform="linux",
+        home=home,
+        dotfiles=checkout,
+        environment=environment,
+        ask=pytest.fail,
+    )
 
     # Assert
     assert_links_lead_to_checkout(
@@ -69,11 +70,7 @@ def test_should_deploy_to_linux(
         home=home,
         checkout=checkout,
     )
-    assert_installed_admission_hook_works(
-        installed_admission_hook=installed_admission_hook,
-        working_directory=checkout,
-        environment=environment,
-    )
+    assert_installed_admission_hook_works(home=home, environment=environment)
 
 
 def assert_links_lead_to_checkout(links: list[str], home: Path, checkout: Path) -> None:
@@ -82,13 +79,16 @@ def assert_links_lead_to_checkout(links: list[str], home: Path, checkout: Path) 
 
 
 def assert_installed_admission_hook_works(
-    installed_admission_hook: InstalledAdmissionHook,
-    working_directory: Path,
-    environment: dict[str, str],
+    home: Path, environment: dict[str, str]
 ) -> None:
-    decision = installed_admission_hook.decide(
-        command='gh issue create --title "Checking that claude-gh-admission-hook was installed correctly"',
-        working_directory=working_directory,
-        environment=environment,
-    )
-    assert decision == "deny"
+    command = 'gh issue create --title "Checking that claude-gh-admission-hook was installed correctly"'
+    answer = subprocess.run(
+        [home / ".kotoribin" / "bin" / "claude-gh-admission-hook"],
+        cwd=home,
+        env=environment,
+        input=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}),
+        stdout=subprocess.PIPE,
+        text=True,
+        check=True,
+    ).stdout
+    assert json.loads(answer)["hookSpecificOutput"]["permissionDecision"] == "deny"
