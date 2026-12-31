@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from deploy.deploy import Platform, deploy
+from deploy.deploy import deploy
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ def test_deploys_again_without_asking_anything(
     home: Path,
     checkout: Path,
     environment_without_kotoribin: dict[str, str],
-    platform: Platform,
+    platform: str,
 ) -> None:
     # Arrange
     deploy(

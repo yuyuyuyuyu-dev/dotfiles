@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from deploy.deploy import Platform, deploy
+from deploy.deploy import deploy
 
 
 def test_adds_its_git_settings_while_keeping_the_ones_already_in_gitconfig(
@@ -79,7 +79,7 @@ def test_keeps_its_git_settings_out_of_the_checkout(
     home: Path,
     checkout: Path,
     environment_without_kotoribin: dict[str, str],
-    platform: Platform,
+    platform: str,
 ) -> None:
     # Arrange
     (home / ".config").symlink_to(checkout / ".config")

@@ -1,9 +1,8 @@
 import argparse
 import os
 from pathlib import Path
-from typing import get_args
 
-from deploy.deploy import Platform, deploy
+from deploy.deploy import HANDLERS_BY_PLATFORM, deploy
 
 
 def main() -> None:
@@ -11,7 +10,7 @@ def main() -> None:
         description="Deploy dotfiles to a specified platform."
     )
     parser.add_argument(
-        "platform", choices=get_args(Platform), help="Platform to deploy to"
+        "platform", choices=HANDLERS_BY_PLATFORM.keys(), help="Platform to deploy to"
     )
 
     deploy(
