@@ -1,7 +1,6 @@
 __all__ = [
     "create_symlink_safely",
     "deploy_configs",
-    "paths",
     "setup_bash",
     "setup_claude",
     "setup_git",

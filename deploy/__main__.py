@@ -1,29 +1,25 @@
 import argparse
+import os
+from pathlib import Path
 
-from deploy.handlers.deploy_to_android import deploy_to_android
-from deploy.handlers.deploy_to_linux import deploy_to_linux
-from deploy.handlers.deploy_to_mac import deploy_to_mac
+from deploy.deploy import HANDLERS_BY_PLATFORM, deploy
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         description="Deploy dotfiles to a specified platform."
     )
-    subparsers = parser.add_subparsers(
-        dest="platform", required=True, help="Platform to deploy to"
+    parser.add_argument(
+        "platform", choices=HANDLERS_BY_PLATFORM.keys(), help="Platform to deploy to"
     )
 
-    parser_android = subparsers.add_parser("android", help="Deploy to Android")
-    parser_android.set_defaults(func=deploy_to_android)
-
-    parser_linux = subparsers.add_parser("linux", help="Deploy to Linux")
-    parser_linux.set_defaults(func=deploy_to_linux)
-
-    parser_mac = subparsers.add_parser("mac", help="Deploy to Mac")
-    parser_mac.set_defaults(func=deploy_to_mac)
-
-    args = parser.parse_args()
-    args.func()
+    deploy(
+        platform=parser.parse_args().platform,
+        home=Path.home(),
+        dotfiles=Path(__file__).absolute().parents[1],
+        environment=os.environ,
+        ask=input,
+    )
 
 
 if __name__ == "__main__":
