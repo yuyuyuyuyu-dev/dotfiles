@@ -65,23 +65,3 @@ def test_should_deploy_to(
         )
         == "deny"
     )
-
-
-def test_should_change_nothing_but_the_files_it_deploys(deploy_to_a_fresh_machine):
-    # Act
-    changes = deploy_to_a_fresh_machine(platform="linux")
-
-    # Assert
-    assert changes == {
-        "C /home",
-        "A /home/fresh",
-        "A /home/fresh/.bash_profile",
-        "A /home/fresh/.bashrc",
-        "A /home/fresh/.config",
-        "A /home/fresh/.gitconfig",
-        "A /home/fresh/.vimrc",
-        "A /home/fresh/.zlogout",
-        "A /home/fresh/.zprofile",
-        "A /home/fresh/.zshenv",
-        "A /home/fresh/.zshrc",
-    }

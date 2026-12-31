@@ -37,3 +37,21 @@ jobs:
           enable-cache: true
 
       - run: uv run --frozen --only-group test pytest -m "${{ matrix.marker }}"
+
+  android-unnecessary-changes:
+    name: should change nothing on Android but the files it deploys
+    runs-on: ubuntu-latest
+    steps:
+      # Arrange
+      - uses: actions/checkout@v7
+
+      # Act & Assert
+      - uses: yuyuyuyuyu-dev/assert-no-unexpected-changes@v1
+        with:
+          arrange: apt-get update && apt-get install --yes --no-install-recommends python3 git
+          act: mkdir /home/fresh && HOME=/home/fresh python3 -m deploy android
+          allowlist: |
+            /home/fresh/.bash_profile
+            /home/fresh/.bashrc
+            /home/fresh/.vimrc
+            /home/fresh/.gitconfig
