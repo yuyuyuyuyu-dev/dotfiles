@@ -1,4 +1,24 @@
+from dataclasses import dataclass
+
 import pytest
+
+
+@dataclass(frozen=True)
+class AlreadyInPlace:
+    path: str
+    file_with_content: str
+
+
+FILE_OR_DIRECTORY_ALREADY_IN_PLACE = [
+    pytest.param(
+        AlreadyInPlace(path=".vimrc", file_with_content=".vimrc"),
+        id="file",
+    ),
+    pytest.param(
+        AlreadyInPlace(path=".config", file_with_content=".config/mine"),
+        id="directory",
+    ),
+]
 
 
 @pytest.mark.parametrize(
@@ -13,47 +33,38 @@ def test_deploys_again_without_asking_anything(deploy, platform):
     deploy(platform=platform)
 
 
-@pytest.mark.parametrize(
-    ("deployed", "existing_file"),
-    [
-        pytest.param(".vimrc", ".vimrc", id="file"),
-        pytest.param(".config", ".config/mine", id="directory"),
-    ],
-)
+@pytest.mark.parametrize("already_in_place", FILE_OR_DIRECTORY_ALREADY_IN_PLACE)
 def test_replaces_what_is_already_in_place_once_the_user_agrees(
-    deploy, checkout, home, deployed, existing_file
+    deploy, checkout, home, already_in_place
 ):
     # Arrange
-    (home / existing_file).parent.mkdir(exist_ok=True)
-    (home / existing_file).write_text("mine")
+    existing_file = home / already_in_place.file_with_content
+    existing_file.parent.mkdir(exist_ok=True)
+    existing_file.write_text("mine")
 
     # Act
     deploy(platform="linux", answer="y\n")
 
     # Assert
-    assert (home / deployed).resolve() == (checkout / deployed).resolve()
+    replaced = already_in_place.path
+    assert (home / replaced).resolve() == (checkout / replaced).resolve()
 
 
-@pytest.mark.parametrize(
-    ("kept", "existing_file"),
-    [
-        pytest.param(".vimrc", ".vimrc", id="file"),
-        pytest.param(".config", ".config/mine", id="directory"),
-    ],
-)
+@pytest.mark.parametrize("already_in_place", FILE_OR_DIRECTORY_ALREADY_IN_PLACE)
 def test_keeps_what_is_already_in_place_when_the_user_declines_and_deploys_the_rest(
-    deploy, checkout, home, kept, existing_file
+    deploy, checkout, home, already_in_place
 ):
     # Arrange
-    (home / existing_file).parent.mkdir(exist_ok=True)
-    (home / existing_file).write_text("mine")
+    existing_file = home / already_in_place.file_with_content
+    existing_file.parent.mkdir(exist_ok=True)
+    existing_file.write_text("mine")
 
     # Act
     deploy(platform="linux", answer="n\n")
 
     # Assert
-    assert not (home / kept).is_symlink()
-    assert (home / existing_file).read_text() == "mine"
+    assert not (home / already_in_place.path).is_symlink()
+    assert existing_file.read_text() == "mine"
     assert (home / ".bashrc").resolve() == (checkout / ".bashrc").resolve()
 
 
