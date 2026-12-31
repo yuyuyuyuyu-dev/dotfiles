@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from tests.admission_hook import AdmissionHook
 from tests.deploy_command import DeployCommand
+from tests.installed_admission_hook import InstalledAdmissionHook
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 
@@ -65,7 +65,7 @@ def deploy(
 
 
 @pytest.fixture
-def admission_hook(home: Path) -> AdmissionHook:
-    return AdmissionHook(
+def installed_admission_hook(home: Path) -> InstalledAdmissionHook:
+    return InstalledAdmissionHook(
         executable=home / ".kotoribin" / "bin" / "claude-gh-admission-hook"
     )

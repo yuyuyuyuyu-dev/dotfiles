@@ -8,7 +8,7 @@ Decision = Literal["pass", "ask", "deny"]
 
 
 @dataclass(frozen=True)
-class AdmissionHook:
+class InstalledAdmissionHook:
     executable: Path
 
     def decide(

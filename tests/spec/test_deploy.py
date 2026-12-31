@@ -2,14 +2,14 @@ from pathlib import Path
 
 import pytest
 
-from tests.admission_hook import AdmissionHook
 from tests.deploy_command import DeployCommand
+from tests.installed_admission_hook import InstalledAdmissionHook
 
 
 @pytest.mark.macos
 def test_should_deploy_to_macos(
     deploy: DeployCommand,
-    admission_hook: AdmissionHook,
+    installed_admission_hook: InstalledAdmissionHook,
     checkout: Path,
     home: Path,
     environment: dict[str, str],
@@ -35,6 +35,7 @@ def test_should_deploy_to_macos(
             ".claude/rules",
             ".claude/skills/merged",
             ".config",
+            "Library/Preferences/io.rancherdesktop.profile.locked.plist",
         ],
         home=home,
         checkout=checkout,
@@ -42,8 +43,8 @@ def test_should_deploy_to_macos(
     assert_git_settings_stayed_out_of_checkout(
         original_config=original_config, home=home, checkout=checkout
     )
-    assert_admission_hook_works(
-        admission_hook=admission_hook,
+    assert_installed_admission_hook_works(
+        installed_admission_hook=installed_admission_hook,
         working_directory=checkout,
         environment=environment,
     )
@@ -51,7 +52,7 @@ def test_should_deploy_to_macos(
 
 def test_should_deploy_to_linux(
     deploy: DeployCommand,
-    admission_hook: AdmissionHook,
+    installed_admission_hook: InstalledAdmissionHook,
     checkout: Path,
     home: Path,
     environment: dict[str, str],
@@ -80,8 +81,8 @@ def test_should_deploy_to_linux(
     assert_git_settings_stayed_out_of_checkout(
         original_config=original_config, home=home, checkout=checkout
     )
-    assert_admission_hook_works(
-        admission_hook=admission_hook,
+    assert_installed_admission_hook_works(
+        installed_admission_hook=installed_admission_hook,
         working_directory=checkout,
         environment=environment,
     )
@@ -110,10 +111,12 @@ def assert_git_settings_stayed_out_of_checkout(
     )
 
 
-def assert_admission_hook_works(
-    admission_hook: AdmissionHook, working_directory: Path, environment: dict[str, str]
+def assert_installed_admission_hook_works(
+    installed_admission_hook: InstalledAdmissionHook,
+    working_directory: Path,
+    environment: dict[str, str],
 ) -> None:
-    decision = admission_hook.decide(
+    decision = installed_admission_hook.decide(
         command='gh issue create --title "Checking that claude-gh-admission-hook was installed correctly"',
         working_directory=working_directory,
         environment=environment,

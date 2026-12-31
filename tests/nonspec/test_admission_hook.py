@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from tests.admission_hook import AdmissionHook
 from tests.deploy_command import DeployCommand
+from tests.installed_admission_hook import InstalledAdmissionHook
 
 GITHUB = Path(__file__).with_name(
     "github-that-holds-drafts-in-a-repository-the-user-owns"
@@ -43,7 +43,7 @@ def repository_on_a_topic_branch(tmp_path: Path) -> Path:
 
 def test_deploys_a_configuration_that_the_admission_hook_follows(
     deploy: DeployCommand,
-    admission_hook: AdmissionHook,
+    installed_admission_hook: InstalledAdmissionHook,
     environment: dict[str, str],
     repository_on_a_topic_branch: Path,
 ) -> None:
@@ -70,7 +70,7 @@ def test_deploys_a_configuration_that_the_admission_hook_follows(
 
     # Assert
     decisions = {
-        command: admission_hook.decide(
+        command: installed_admission_hook.decide(
             command=command,
             working_directory=repository_on_a_topic_branch,
             environment=environment_with_github,
