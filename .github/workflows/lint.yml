@@ -51,6 +51,20 @@ jobs:
 
       - run: uv run --frozen ruff format --check --diff .
 
+  mypy:
+    name: mypy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen --group test
+
+      - run: uv run --frozen --group test mypy
+
   biome:
     name: Biome
     permissions:

@@ -7,7 +7,10 @@ requires-python = ">=3.9"
 package = false
 
 [dependency-groups]
-dev = ["ruff>=0.16.3"]
+dev = [
+    "mypy>=1.19.1",
+    "ruff>=0.16.3",
+]
 test = ["pytest>=8.4.2", "topgrade>=18.0.0; sys_platform == 'darwin'"]
 
 [tool.pytest.ini_options]
@@ -15,3 +18,8 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = ["--strict-markers", "--import-mode=importlib"]
 markers = ["macos: runs on macOS, while every other test runs on Linux"]
+
+[tool.mypy]
+files = ["tests"]
+strict = true
+explicit_package_bases = true
