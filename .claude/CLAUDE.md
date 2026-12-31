@@ -12,6 +12,7 @@ The only exceptions, allowed in a test case alone:
 
 A design MUST be decided by whether the result is how it should be, not by whether something can be reused.
 Code that serves different purposes MUST NOT be merged into one, even where the lines are identical, because the match is a coincidence and the code means different things.
+An entry point, such as `main`, MUST only read the input and the dependencies and pass them to one function that does the work.
 
 ### Naming
 
@@ -29,7 +30,7 @@ A non-spec test MAY be added without asking.
 A spec test MUST NOT be added until the user explicitly asks for one.
 The name of a spec test case MUST state a promise made to the user, not a behavior of the code.
 The name of a spec test case SHOULD start with "should", unless the language, the test framework, or the project's own conventions call for another form.
-A test case MUST run from as near the entry point as it can to as near the outside as it can.
+A test case MUST run from the function that the entry point calls to as near the outside as it can.
 An external server MUST be replaced with a fake.
 Any other part MUST NOT be replaced with a fake, with only these exceptions:
 
