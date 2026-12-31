@@ -40,13 +40,3 @@ def environment(home: Path) -> dict[str, str]:
         name: value for name, value in os.environ.items() if name != "XDG_CONFIG_HOME"
     }
     return {**inherited, "HOME": str(home)}
-
-
-@pytest.fixture
-def environment_without_kotoribin(environment: dict[str, str]) -> dict[str, str]:
-    directories = [
-        directory
-        for directory in environment["PATH"].split(os.pathsep)
-        if shutil.which("kotoribin", path=directory) is None
-    ]
-    return {**environment, "PATH": os.pathsep.join(directories)}
