@@ -1,7 +1,9 @@
 import subprocess
 from pathlib import Path
 
-from tests.deploy_command import DeployCommand
+import pytest
+
+from tests.deploy_command import DeployCommand, Platform
 
 
 def test_adds_its_git_settings_while_keeping_the_ones_already_in_gitconfig(
@@ -51,3 +53,22 @@ def test_makes_git_on_android_ignore_the_files_that_the_ignore_file_lists(
         text=True,
     ).stdout
     assert status == ""
+
+
+@pytest.mark.parametrize(
+    "platform", [pytest.param("mac", marks=pytest.mark.macos), "linux"]
+)
+def test_keeps_its_git_settings_out_of_the_checkout(
+    deploy: DeployCommand, checkout: Path, home: Path, platform: Platform
+) -> None:
+    # Arrange
+    (home / ".config").symlink_to(checkout / ".config")
+    git_config_in_checkout = checkout / ".config" / "git" / "config"
+    original_content = git_config_in_checkout.read_text()
+
+    # Act
+    deploy(platform=platform)
+
+    # Assert
+    assert git_config_in_checkout.read_text() == original_content
+    assert (home / ".gitconfig").is_file()
