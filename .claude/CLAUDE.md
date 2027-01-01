@@ -12,7 +12,8 @@ The only exceptions, allowed in a test case alone:
 
 A design MUST be decided by whether the result is how it should be, not by whether something can be reused.
 Code that serves different purposes MUST NOT be merged into one, even where the lines are identical, because the match is a coincidence and the code means different things.
-An entry point, such as `main`, MUST only read the input and the dependencies and pass them to one function that does the work.
+An entry point, which is any code that the OS or a framework calls to start the program or a part of it, including but not limited to `main` and an Android `Activity`, MUST only read the input and the dependencies and pass them to one function that does the work.
+Tests start from that function, so the thinner the entry point is, the more one test case covers, and the better it shows that the whole works rather than each small part.
 
 ### Naming
 
